@@ -53,25 +53,25 @@ button {
 }
 
 /* big glove-friendly button */
-.btn {
+@utility btn {
   @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold transition active:scale-[0.97] disabled:opacity-50;
 }
-.btn-gold {
+@utility btn-gold {
   @apply btn bg-gold-400 text-night-950 shadow-lg shadow-gold-500/20;
 }
-.btn-red {
+@utility btn-red {
   @apply btn bg-berry-500 text-white shadow-lg shadow-berry-500/30;
 }
-.btn-ghost {
+@utility btn-ghost {
   @apply btn border-2 border-white/25 bg-night-800/80 text-snow backdrop-blur;
 }
-.card {
+@utility card {
   @apply rounded-3xl border border-white/10 bg-night-800/90 p-4 shadow-xl;
 }
-.chip {
+@utility chip {
   @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-white/20 px-4 text-base font-semibold;
 }
-.input {
+@utility input {
   @apply min-h-14 w-full rounded-2xl border-2 border-white/20 bg-night-950/70 px-4 text-lg text-snow placeholder:text-white/40 focus:border-gold-400 focus:outline-none;
 }
 
