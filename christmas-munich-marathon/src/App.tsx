@@ -31,9 +31,16 @@ export default function App() {
 
   if (booting)
     return (
-      <div className="flex h-full items-center justify-center text-xl text-gold-400">
+      <div className="flex h-full animate-fade-in flex-col items-center justify-center gap-5">
         <Snowfall />
-        🎄 {t('loading')}
+        <img src="/icons/icon-192.png" alt="" width={96} height={96} className="rounded-[1.6rem] shadow-[0_20px_50px_-12px_rgba(240,196,96,.45)]" />
+        <div className="text-center">
+          <div className="eyebrow">Christkindl · München</div>
+          <div className="mt-1 font-display text-3xl font-semibold text-gold-gradient">Munich Marathon</div>
+        </div>
+        <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10" aria-label={t('loading')}>
+          <div className="h-full w-full animate-shimmer bg-[linear-gradient(90deg,transparent,#f0c460,transparent)] bg-[length:200%_100%]" />
+        </div>
       </div>
     )
 
