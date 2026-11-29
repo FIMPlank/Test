@@ -86,6 +86,13 @@ function MemberApp() {
         {tab === 'group' && <Scroll key="group"><GroupScreen /></Scroll>}
         {tab === 'photos' && <Scroll key="photos"><PhotosScreen /></Scroll>}
       </main>
+      {tab !== 'map' && (
+        <>
+          {/* soft scrims so scrolled content dissolves under the floating chrome */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[999] bg-gradient-to-b from-night-900 via-night-900/85 to-transparent" style={{ height: 'calc(var(--chrome-top) + 18px)' }} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[999] bg-gradient-to-t from-night-950 via-night-950/80 to-transparent" style={{ height: 'calc(var(--chrome-bottom) + 10px)' }} />
+        </>
+      )}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] [&>*]:pointer-events-auto">
         <Header />
         <StaleBanner />

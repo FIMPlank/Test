@@ -1,3 +1,4 @@
+/** Thin, refined progress bar. Gold gradient fill; shimmers once complete. */
 export function ProgressBar({
   value,
   max,
@@ -11,24 +12,18 @@ export function ProgressBar({
   colour?: 'gold' | 'red' | 'green'
   testId?: string
 }) {
-  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
   const done = value >= max && max > 0
-  const fill =
-    colour === 'red'
-      ? 'from-berry-600 to-berry-400'
-      : colour === 'green'
-        ? 'from-pine-700 to-pine-400'
-        : 'from-gold-600 via-gold-500 to-gold-300'
+  const fill = colour === 'red' ? 'var(--wine-gradient)' : colour === 'green' ? 'var(--pine-gradient)' : 'var(--gold-gradient)'
   return (
     <div data-testid={testId}>
       {label && (
-        <div className="mb-1.5 flex items-baseline justify-between text-lg font-bold">
-          <span>{label}</span>
-          {done && <span aria-hidden>⭐</span>}
+        <div className="mb-2 flex items-baseline justify-between text-[0.95rem] font-semibold text-mist">
+          <span className="tnum">{label}</span>
         </div>
       )}
       <div
-        className="relative h-6 overflow-hidden rounded-full border-2 border-white/20 bg-night-950"
+        className="relative h-2.5 overflow-hidden rounded-full bg-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}
@@ -36,14 +31,16 @@ export function ProgressBar({
         aria-label={label}
       >
         <div
-          className={`h-full rounded-full bg-gradient-to-r ${fill} shadow-[0_0_12px_rgba(255,212,92,0.5)] transition-[width] duration-500`}
-          style={{ width: `${pct}%` }}
-        />
-        {/* festive candy-stripe sheen */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{ backgroundImage: 'repeating-linear-gradient(45deg, #fff 0 6px, transparent 6px 14px)' }}
-        />
+          className="relative h-full rounded-full transition-[width] duration-700 ease-[var(--ease-out-expo)]"
+          style={{ width: `${pct}%`, background: fill, boxShadow: pct > 0 ? '0 0 12px rgba(240,196,96,.45)' : undefined }}
+        >
+          {done && (
+            <div
+              className="absolute inset-0 animate-shimmer rounded-full"
+              style={{ backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%)', backgroundSize: '200% 100%' }}
+            />
+          )}
+        </div>
       </div>
     </div>
   )

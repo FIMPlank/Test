@@ -16,7 +16,7 @@ export function Header() {
       <div className="glass-strong flex h-[58px] items-center gap-2.5 rounded-[1.4rem] pl-4 pr-1.5">
         <div className="min-w-0 flex-1 leading-none">
           <div className="eyebrow !text-[0.6rem] !tracking-[0.2em] text-gold-400/90">Christkindl · München</div>
-          <div className="mt-1 truncate font-display text-[1.28rem] font-semibold text-gold-gradient">Munich Marathon</div>
+          <div className="mt-1 truncate font-display text-[1.15rem] min-[380px]:text-[1.28rem] font-semibold text-gold-gradient">Munich Marathon</div>
         </div>
         <button
           onClick={() => open(true)}

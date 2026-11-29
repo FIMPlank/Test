@@ -1,21 +1,12 @@
 import { useMemo, useState } from 'react'
+import { Check, ChevronRight, Cookie, Flag, MapPin, Plus, Sparkles, Wine, X } from 'lucide-react'
 import { useT } from '../i18n'
 import { config } from '../config'
 import { useApp, entriesFor, stopStatuses, type StopStatus } from '../store/appStore'
 import { distanceM } from '../lib/geo'
 import { ProgressBar } from '../components/ProgressBar'
+import { ProgressRing } from '../components/checklist/ProgressRing'
 import type { ChecklistEntry, Stop } from '../lib/backend/types'
-
-const STATUS_STYLE: Record<StopStatus, string> = {
-  done: 'border-pine-500/70 bg-pine-700/25',
-  current: 'border-gold-400 bg-gold-500/10 shadow-[0_0_18px_rgba(255,212,92,0.25)]',
-  upcoming: 'border-white/10 bg-night-800/80',
-}
-const BADGE_STYLE: Record<StopStatus, string> = {
-  done: 'bg-pine-500 text-night-950',
-  current: 'bg-gold-400 text-night-950',
-  upcoming: 'bg-night-700 text-white/80',
-}
 
 export function ChecklistScreen() {
   const t = useT()
@@ -48,8 +39,7 @@ export function ChecklistScreen() {
       }
       if (best && best.d <= 300) return best.s.id
     }
-    const current = sorted.find((s) => statuses[s.id] === 'current')
-    return current?.id ?? null
+    return sorted.find((s) => statuses[s.id] === 'current')?.id ?? null
   }, [myPosition, sorted, statuses])
 
   const [stopChoice, setStopChoice] = useState<string>('auto')
@@ -62,6 +52,7 @@ export function ChecklistScreen() {
   const submitTreat = (text: string) => {
     const v = text.trim()
     if (!v) return
+    navigator.vibrate?.(10)
     addTreat(v, treatStopId)
     setLabel('')
   }
@@ -75,89 +66,80 @@ export function ChecklistScreen() {
   }
 
   if (!me) return null
+  const treatCount = Math.min(treats.length, config.treatGoal)
 
   return (
-    <div className="mx-auto max-w-xl space-y-5 p-4 pb-8">
-      {/* progress */}
-      <section className="card space-y-4">
-        <h2 className="font-display text-2xl font-bold text-gold-400">✨ {t('myProgress')}</h2>
-        <ProgressBar
-          value={gluehweinStops.size}
-          max={sorted.length}
-          label={`🍷 ${t('gluehweinProgress', { n: gluehweinStops.size, total: sorted.length })}`}
-          colour="red"
-        />
-        <ProgressBar
-          value={Math.min(treats.length, config.treatGoal)}
-          max={config.treatGoal}
-          label={`🥨 ${t('treatsProgress', { n: treats.length, goal: config.treatGoal })}`}
-          colour="gold"
-          testId="treats-progress"
-        />
-      </section>
+    <section className="space-y-5 px-4 pb-6">
+      <header className="px-1 pt-2">
+        <div className="eyebrow">{t('myProgress')}</div>
+        <h1 className="font-display text-[2rem] font-semibold leading-tight">{t('stopChecklist')}</h1>
+      </header>
 
-      {/* stops */}
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-xl font-bold">🍷 {t('gluehwein')}</h2>
-          <p className="text-base text-white/70">{t('gluehweinHint')}</p>
+      {/* hero: two rings */}
+      <div className="card ring-gold relative overflow-hidden !px-3 !py-5">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-gold-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-berry-500/10 blur-3xl" />
+        <div className="relative grid grid-cols-2 gap-2">
+          <ProgressRing value={gluehweinStops.size} max={sorted.length} tone="gold" icon={<Wine size={20} strokeWidth={2.2} />} label={t('gluehwein')} />
+          <ProgressRing value={treatCount} max={config.treatGoal} tone="wine" icon={<Cookie size={20} strokeWidth={2.2} />} label={t('treats')} />
         </div>
-        <ol className="space-y-3">
-          {sorted.map((s) => {
-            const status = statuses[s.id]
-            const has = gluehweinStops.has(s.id)
-            const checked = checkinStops.has(s.id)
-            return (
-              <li key={s.id} className={`flex items-center gap-3 rounded-3xl border-2 p-3 ${STATUS_STYLE[status]}`}>
-                <button
-                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 text-left"
-                  onClick={() => {
-                    selectStop(s.id)
-                    setTab('map')
-                  }}
-                >
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black ${BADGE_STYLE[status]}`}>
-                    {s.order === sorted.length ? '🏁' : s.order}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-lg font-bold">{s.name}</span>
-                    {s.subtitle && <span className="block truncate text-sm text-white/70">{s.subtitle}</span>}
-                    <span className="mt-0.5 flex flex-wrap gap-x-2 text-sm font-semibold">
-                      {status === 'current' && <span className="text-gold-400">● {t('stopCurrent')}</span>}
-                      {checked && <span className="text-pine-400">📍 {t('checkedIn')}</span>}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  data-testid={`checklist-gluehwein-${s.id}`}
-                  aria-pressed={has}
-                  aria-label={`${t('gluehwein')} – ${s.name}`}
-                  onClick={() => toggleGluehwein(s.id)}
-                  className={`flex h-[72px] w-[72px] shrink-0 flex-col items-center justify-center rounded-2xl border-[3px] text-3xl font-black transition active:scale-90 ${
-                    has
-                      ? 'border-pine-400 bg-pine-500 text-night-950 shadow-[0_0_16px_rgba(95,211,141,0.5)]'
-                      : 'border-dashed border-white/40 bg-night-950/60'
-                  }`}
-                >
-                  {has ? '✓' : '🍷'}
-                </button>
-              </li>
-            )
-          })}
+      </div>
+
+      {/* stops timeline */}
+      <div className="space-y-3">
+        <div className="flex items-end justify-between gap-3 px-1">
+          <div>
+            <h2 className="font-display text-[1.4rem] font-semibold leading-tight">{t('gluehwein')}</h2>
+            <p className="text-[0.92rem] text-mist">{t('gluehweinHint')}</p>
+          </div>
+        </div>
+
+        <ol className="relative">
+          {sorted.map((s, i) => (
+            <StopRow
+              key={s.id}
+              stop={s}
+              status={statuses[s.id]}
+              isLast={i === sorted.length - 1}
+              nextStatus={statuses[sorted[i + 1]?.id]}
+              has={gluehweinStops.has(s.id)}
+              checked={checkinStops.has(s.id)}
+              onOpen={() => {
+                selectStop(s.id)
+                setTab('map')
+              }}
+              onToggle={() => {
+                navigator.vibrate?.(12)
+                toggleGluehwein(s.id)
+              }}
+            />
+          ))}
         </ol>
-      </section>
+      </div>
 
       {/* treats */}
-      <section className="card space-y-4">
-        <h2 className="text-xl font-bold">🥨 {t('treats')}</h2>
-        <ProgressBar value={Math.min(treats.length, config.treatGoal)} max={config.treatGoal} label={t('treatsProgress', { n: treats.length, goal: config.treatGoal })} />
+      <div className="card space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-berry-500/15 text-berry-300 ring-1 ring-berry-400/25">
+            <Cookie size={22} strokeWidth={2.1} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[1.35rem] font-semibold leading-tight">{t('treats')}</h2>
+          </div>
+          {treatCount >= config.treatGoal && <Sparkles size={22} className="text-gold-300" />}
+        </div>
 
-        <div className="flex flex-wrap gap-2">
-          {presets.map((p) => (
-            <button key={p} className="chip border-gold-500/50 bg-night-950/50 active:bg-gold-400 active:text-night-950" onClick={() => submitTreat(p)}>
-              {p}
-            </button>
-          ))}
+        <ProgressBar value={treatCount} max={config.treatGoal} label={t('treatsProgress', { n: treats.length, goal: config.treatGoal })} testId="treats-progress" />
+
+        <div className="-mx-4 fade-x">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-1">
+            {presets.map((p) => (
+              <button key={p} className="chip shrink-0" onClick={() => submitTreat(p)}>
+                <Plus size={16} className="text-gold-300" strokeWidth={2.5} />
+                {p}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form
@@ -167,26 +149,34 @@ export function ChecklistScreen() {
             submitTreat(label)
           }}
         >
-          <input
-            data-testid="treat-input"
-            className="input min-w-0 flex-1"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder={t('treatLabelPlaceholder')}
-            maxLength={60}
-            enterKeyHint="done"
-          />
-          <button data-testid="treat-add" type="submit" className="btn-gold shrink-0" disabled={!label.trim()}>
-            + {t('add')}
+          <div className="relative min-w-0 flex-1">
+            <Cookie size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fog" />
+            <input
+              data-testid="treat-input"
+              className="input !pl-11"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder={t('treatLabelPlaceholder')}
+              maxLength={60}
+              enterKeyHint="done"
+            />
+          </div>
+          <button data-testid="treat-add" type="submit" className={`${label.trim() ? 'btn-gold' : 'btn-ghost !text-fog'} shrink-0 !px-4`} disabled={!label.trim()} aria-label={t('add')}>
+            <Plus size={22} strokeWidth={2.6} />
+            <span className="hidden min-[380px]:inline">{t('add')}</span>
           </button>
         </form>
 
-        <label className="block">
-          <span className="mb-1 block text-base font-semibold text-white/80">📍</span>
-          <select className="input" value={stopChoice} onChange={(e) => setStopChoice(e.target.value)} aria-label={t('treatAtStop', { stop: '' })}>
-            <option value="auto">
-              {defaultStopId != null ? t('treatAtStop', { stop: stopName(defaultStopId) ?? '' }) : t('treatNoStop')} ✨
-            </option>
+        <label className="relative block">
+          <span className="sr-only">{t('treatStopLabel')}</span>
+          <MapPin size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gold-300" />
+          <select
+            className="input appearance-none !pl-11 !pr-10 text-[0.98rem]"
+            value={stopChoice}
+            onChange={(e) => setStopChoice(e.target.value)}
+            aria-label={t('treatStopLabel')}
+          >
+            <option value="auto">{defaultStopId != null ? t('treatAtStop', { stop: stopName(defaultStopId) ?? '' }) : t('treatNoStop')}</option>
             {sorted.map((s) => (
               <option key={s.id} value={String(s.id)}>
                 {s.order}. {s.name}
@@ -194,26 +184,118 @@ export function ChecklistScreen() {
             ))}
             <option value="none">{t('treatNoStop')}</option>
           </select>
+          <ChevronRight size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-fog" />
         </label>
 
         {treats.length > 0 && (
-          <ul className="space-y-2">
-            {treats.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-night-950/60 p-2 pl-4">
+          <ul className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.06] bg-night-950/40">
+            {treats.map((e, i) => (
+              <li key={e.id} className="flex animate-fade-in items-center gap-3 py-2 pl-3 pr-2">
+                <span className="tnum flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-400/12 text-[0.85rem] font-bold text-gold-300 ring-1 ring-gold-400/25">
+                  {treats.length - i}
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg font-semibold">{e.label ?? '🥨'}</span>
-                  <span className="block truncate text-sm text-white/60">
+                  <span className="block truncate text-[1.02rem] font-semibold">{e.label ?? t('treats')}</span>
+                  <span className="block truncate text-[0.82rem] text-fog">
                     {e.stop_id != null ? t('treatAtStop', { stop: stopName(e.stop_id) ?? '' }) : t('treatNoStop')}
                   </span>
                 </span>
-                <button className="btn-ghost !min-h-12 !px-4 text-base" onClick={() => removeTreat(e)} aria-label={t('remove')}>
-                  🗑️
+                <button className="icon-btn !h-12 !w-12 !bg-transparent !border-transparent text-fog" onClick={() => removeTreat(e)} aria-label={t('remove')}>
+                  <X size={20} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </div>
+    </section>
+  )
+}
+
+function StopRow({
+  stop,
+  status,
+  nextStatus,
+  isLast,
+  has,
+  checked,
+  onOpen,
+  onToggle,
+}: {
+  stop: Stop
+  status: StopStatus
+  nextStatus?: StopStatus
+  isLast: boolean
+  has: boolean
+  checked: boolean
+  onOpen: () => void
+  onToggle: () => void
+}) {
+  const t = useT()
+  const current = status === 'current'
+  const done = status === 'done'
+  return (
+    <li className="relative flex gap-3 pb-3 last:pb-0">
+      {/* timeline rail */}
+      <div className="relative flex w-10 shrink-0 flex-col items-center">
+        {!isLast && (
+          <div
+            className="absolute bottom-[-12px] top-[42px] w-[2px] rounded-full"
+            style={{
+              background: done && nextStatus === 'done' ? 'linear-gradient(#2fb574,#2fb574)' : done ? 'linear-gradient(#2fb574, rgba(240,196,96,.6))' : 'rgba(255,255,255,.1)',
+            }}
+          />
+        )}
+        <span
+          className={`tnum relative mt-[22px] flex h-10 w-10 items-center justify-center rounded-full text-[0.95rem] font-bold ${
+            done
+              ? 'text-night-950'
+              : current
+                ? 'text-night-950 animate-glow'
+                : 'border border-white/15 bg-night-850 text-mist'
+          }`}
+          style={done ? { background: 'var(--pine-gradient)' } : current ? { background: 'var(--gold-gradient)' } : undefined}
+        >
+          {isLast ? <Flag size={17} strokeWidth={2.4} /> : done ? <Check size={18} strokeWidth={3} /> : stop.order}
+        </span>
+      </div>
+
+      <div className={`card pressable flex min-w-0 flex-1 items-center gap-3 !rounded-[1.4rem] !p-3 !pl-4 ${current ? 'ring-gold' : ''}`}>
+        <button className="flex min-h-16 min-w-0 flex-1 flex-col justify-center text-left" onClick={onOpen}>
+          <span className="block truncate text-[1.05rem] font-semibold leading-snug">{stop.name}</span>
+          {stop.subtitle && <span className="block truncate text-[0.85rem] text-mist">{stop.subtitle}</span>}
+          {(current || checked) && (
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 text-[0.8rem] font-semibold">
+              {current && (
+                <span className="flex items-center gap-1.5 text-gold-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gold-300" /> {t('stopCurrent')}
+                </span>
+              )}
+              {checked && (
+                <span className="flex items-center gap-1 text-pine-300">
+                  <MapPin size={13} strokeWidth={2.5} /> {t('checkedIn')}
+                </span>
+              )}
+            </span>
+          )}
+        </button>
+        <button
+          data-testid={`checklist-gluehwein-${stop.id}`}
+          aria-pressed={has}
+          aria-label={`${t('gluehwein')} – ${stop.name}`}
+          onClick={onToggle}
+          className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition-[transform,box-shadow] duration-200 active:scale-90 ${
+            has ? 'text-night-950' : 'border border-white/15 bg-white/[0.05] text-gold-300 shadow-[inset_0_1px_0_rgba(255,255,255,.06)]'
+          }`}
+          style={
+            has
+              ? { background: 'var(--pine-gradient)', boxShadow: '0 10px 24px -10px rgba(47,181,116,.85), inset 0 1px 0 rgba(255,255,255,.45)' }
+              : undefined
+          }
+        >
+          {has ? <Check key="on" size={30} strokeWidth={3} className="animate-pop" /> : <Wine key="off" size={27} strokeWidth={1.9} />}
+        </button>
+      </div>
+    </li>
   )
 }
