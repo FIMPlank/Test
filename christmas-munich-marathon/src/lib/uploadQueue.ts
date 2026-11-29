@@ -25,6 +25,7 @@ interface QueueItem {
 
 const store = createStore('cmm-upload-queue', 'items')
 const items = new Map<string, QueueItem>()
+let doneInBatch = 0
 let loaded: Promise<void> | null = null
 let running = false
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -131,7 +132,12 @@ async function work() {
         })
         await remove(q.id)
         useApp.getState().upsertPhotoLocal(saved)
-        useApp.getState().toast(t('uploadDone'), 'success')
+        // one toast per batch, not per photo
+        doneInBatch++
+        if (items.size === 0) {
+          useApp.getState().toast(doneInBatch > 1 ? `${t('uploadDone')} ×${doneInBatch}` : t('uploadDone'), 'success')
+          doneInBatch = 0
+        }
       } catch (e) {
         const attempts = q.attempts + 1
         await save({
