@@ -1,106 +1,319 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/inter/index.css';
+
+/* =====================================================================
+   Christmas Munich Marathon: design system
+   Midnight velvet + candle-lit gold + mulled-wine red.
+   Surfaces are layered glass; one accent (gold) carries emphasis.
+   See src/DESIGN.md for rules.
+   ===================================================================== */
 
 @theme {
-  --color-night-950: #050b1a;
-  --color-night-900: #0b1630;
-  --color-night-800: #12214a;
-  --color-night-700: #1c2f63;
-  --color-night-600: #2b4185;
-  --color-gold-300: #ffe08a;
-  --color-gold-400: #ffd45c;
-  --color-gold-500: #f5b82e;
-  --color-gold-600: #d99a12;
+  /* midnight scale (backgrounds → raised surfaces) */
+  --color-night-950: #04070f;
+  --color-night-900: #070c1a;
+  --color-night-850: #0a1124;
+  --color-night-800: #0e172f;
+  --color-night-700: #16213f;
+  --color-night-600: #22305a;
+  --color-night-500: #34447a;
+
+  /* candle gold */
+  --color-gold-100: #fff6dc;
+  --color-gold-200: #fde9b0;
+  --color-gold-300: #f8d98a;
+  --color-gold-400: #f0c460;
+  --color-gold-500: #e0a93a;
+  --color-gold-600: #b9842a;
+  --color-gold-700: #8a5f1c;
+
+  /* mulled wine */
+  --color-berry-300: #ff9a9a;
   --color-berry-400: #ff6b6b;
-  --color-berry-500: #e63946;
-  --color-berry-600: #c1121f;
+  --color-berry-500: #e5383b;
+  --color-berry-600: #b5172b;
+  --color-berry-700: #7d0f1f;
+
+  /* fir green (success / done) */
+  --color-pine-300: #9ef0bf;
   --color-pine-400: #5fd38d;
-  --color-pine-500: #2bb673;
-  --color-pine-700: #1b6e47;
-  --color-snow: #f4f7ff;
-  --font-display: 'Georgia', 'Times New Roman', serif;
+  --color-pine-500: #2fb574;
+  --color-pine-600: #1e8a56;
+  --color-pine-700: #145f3c;
+
+  --color-snow: #f5f7ff;
+  --color-mist: #aab4d4; /* secondary text */
+  --color-fog: #6f7aa0; /* tertiary text */
+
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+
+  --radius-xl2: 1.25rem;
+  --radius-xl3: 1.75rem;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-sheet-in: sheet-in 420ms var(--ease-out-expo);
+  --animate-fade-in: fade-in 260ms ease-out;
+  --animate-toast-in: toast-in 420ms var(--ease-spring);
+  --animate-pop: pop 380ms var(--ease-spring);
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-glow: glow 2.2s ease-in-out infinite;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 196, 96, 0.0), 0 10px 30px -10px rgba(240, 196, 96, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(240, 196, 96, 0.12), 0 10px 34px -8px rgba(240, 196, 96, 0.6); }
 }
 
 :root {
   color-scheme: dark;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: 76px;
+  --tabbar-h: 72px;
+  /* space taken by the floating header / tab dock: pad scroll content & map controls with these */
+  --chrome-top: calc(var(--safe-top) + 82px);
+  --chrome-bottom: calc(var(--safe-bottom) + 96px);
+  --gold-gradient: linear-gradient(135deg, #fff1c4 0%, #f3cf72 28%, #e0a93a 62%, #f6d98c 100%);
+  --wine-gradient: linear-gradient(135deg, #ff6b6b 0%, #e5383b 45%, #a3132a 100%);
+  --pine-gradient: linear-gradient(135deg, #7ee2a6 0%, #2fb574 50%, #1a7a4b 100%);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 40px -18px rgba(0, 0, 0, 0.8), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+html, body, #root { height: 100%; }
 body {
   margin: 0;
-  background: var(--color-night-900);
   color: var(--color-snow);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 18px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: -0.006em;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+  background-color: var(--color-night-900);
+  /* ambient "market lights": warm glow top, wine glow bottom-left, deep vignette */
+  background-image:
+    radial-gradient(120% 60% at 85% -10%, rgba(240, 196, 96, 0.16) 0%, rgba(240, 196, 96, 0) 55%),
+    radial-gradient(90% 50% at -10% 105%, rgba(181, 23, 43, 0.22) 0%, rgba(181, 23, 43, 0) 60%),
+    radial-gradient(140% 90% at 50% 40%, #0c1530 0%, #070c1a 60%, #04070f 100%);
+  background-attachment: fixed;
 }
-button {
-  touch-action: manipulation;
-  cursor: pointer;
+button { touch-action: manipulation; cursor: pointer; font: inherit; color: inherit; }
+input, select, textarea { font: inherit; }
+::selection { background: rgba(240, 196, 96, 0.35); }
+:focus-visible { outline: 2px solid var(--color-gold-300); outline-offset: 3px; border-radius: 12px; }
+
+/* ---------- typography ---------- */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 60, 'WONK' 0;
 }
-:focus-visible {
-  outline: 3px solid var(--color-gold-400);
-  outline-offset: 2px;
+@utility tnum { font-variant-numeric: tabular-nums; }
+/* small uppercase label above titles */
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-300);
+}
+@utility text-gold-gradient {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* big glove-friendly button */
-@utility btn {
-  @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold transition active:scale-[0.97] disabled:opacity-50;
+/* ---------- surfaces ---------- */
+/* standard raised card: glass with inner top highlight */
+@utility glass {
+  background: linear-gradient(180deg, rgba(30, 42, 80, 0.62) 0%, rgba(14, 23, 47, 0.72) 100%);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
-@utility btn-gold {
-  @apply btn bg-gold-400 text-night-950 shadow-lg shadow-gold-500/20;
-}
-@utility btn-red {
-  @apply btn bg-berry-500 text-white shadow-lg shadow-berry-500/30;
-}
-@utility btn-ghost {
-  @apply btn border-2 border-white/25 bg-night-800/80 text-snow backdrop-blur;
+/* heavier glass for floating chrome over the map (header, tab bar, map controls) */
+@utility glass-strong {
+  background: linear-gradient(180deg, rgba(16, 25, 52, 0.82) 0%, rgba(8, 13, 28, 0.88) 100%);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 18px 40px -16px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
 }
 @utility card {
-  @apply rounded-3xl border border-white/10 bg-night-800/90 p-4 shadow-xl;
+  border-radius: var(--radius-xl3);
+  padding: 1.1rem;
+  background: linear-gradient(180deg, rgba(30, 42, 80, 0.62) 0%, rgba(14, 23, 47, 0.72) 100%);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+/* gold hairline frame for the "hero" element on a screen */
+@utility ring-gold {
+  box-shadow: 0 0 0 1px rgba(240, 196, 96, 0.45), 0 0 0 4px rgba(240, 196, 96, 0.08), var(--shadow-float);
+}
+@utility divider { height: 1px; background: linear-gradient(90deg, transparent, var(--hairline-strong), transparent); }
+
+/* ---------- interactive ---------- */
+@utility pressable {
+  transition: transform 160ms var(--ease-spring), filter 160ms ease, background-color 160ms ease, box-shadow 200ms ease;
+  &:active { transform: scale(0.965); filter: brightness(1.08); }
+}
+@utility btn {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 1.1rem;
+  padding: 0 1.35rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 160ms var(--ease-spring), filter 160ms ease, box-shadow 200ms ease, opacity 160ms;
+  &:active { transform: scale(0.965); }
+  &:disabled { opacity: 0.45; pointer-events: none; }
+}
+@utility btn-gold {
+  @apply btn;
+  color: #1d1305;
+  background: var(--gold-gradient);
+  background-size: 140% 140%;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 -2px 0 rgba(138, 95, 28, 0.35) inset, 0 12px 28px -10px rgba(224, 169, 58, 0.65);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+@utility btn-red {
+  @apply btn;
+  color: #fff;
+  background: var(--wine-gradient);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 12px 28px -10px rgba(229, 56, 59, 0.7);
+}
+@utility btn-pine {
+  @apply btn;
+  color: #04170d;
+  background: var(--pine-gradient);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 12px 28px -12px rgba(47, 181, 116, 0.7);
+}
+@utility btn-ghost {
+  @apply btn;
+  color: var(--color-snow);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* round icon button (map controls, close) */
+@utility icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  color: var(--color-snow);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--hairline-strong);
+  transition: transform 160ms var(--ease-spring), background-color 160ms;
+  &:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.12); }
 }
 @utility chip {
-  @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-white/20 px-4 text-base font-semibold;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  padding: 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-snow);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline-strong);
+  transition: transform 160ms var(--ease-spring), background-color 160ms, border-color 160ms, color 160ms;
+  &:active { transform: scale(0.95); }
+}
+/* selected chip */
+@utility chip-on {
+  color: #1d1305;
+  background: var(--gold-gradient);
+  border-color: transparent;
+  box-shadow: 0 8px 20px -10px rgba(224, 169, 58, 0.8);
 }
 @utility input {
-  @apply min-h-14 w-full rounded-2xl border-2 border-white/20 bg-night-950/70 px-4 text-lg text-snow placeholder:text-white/40 focus:border-gold-400 focus:outline-none;
+  min-height: 3.5rem;
+  width: 100%;
+  border-radius: 1.1rem;
+  padding: 0 1.1rem;
+  font-size: 1.05rem;
+  color: var(--color-snow);
+  background: rgba(4, 7, 15, 0.55);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) inset;
+  transition: border-color 160ms, box-shadow 160ms;
+  &::placeholder { color: var(--color-fog); }
+  &:focus { outline: none; border-color: rgba(240, 196, 96, 0.7); box-shadow: 0 0 0 4px rgba(240, 196, 96, 0.14); }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* horizontally scrolling rows: fade the edges */
+@utility fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
 }
 
-/* leaflet dark-ish tiles for night use */
-.leaflet-container {
-  background: #0b1630;
-  font: inherit;
-}
-.map-tiles-dark {
-  filter: brightness(0.72) contrast(1.15) saturate(0.6) hue-rotate(195deg) invert(0.92);
-}
-.leaflet-div-icon {
-  background: transparent;
-  border: 0;
-}
+/* ---------- leaflet ---------- */
+.leaflet-container { background: #0b1226; font: inherit; }
+.leaflet-div-icon { background: transparent; border: 0; }
 .leaflet-control-attribution {
-  font-size: 10px;
-  background: rgba(5, 11, 26, 0.7) !important;
-  color: #c9d4ff !important;
+  font-size: 9px;
+  border-radius: 8px 0 0 0;
+  background: rgba(4, 7, 15, 0.6) !important;
+  color: var(--color-fog) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
-.leaflet-control-attribution a {
-  color: #ffd45c !important;
-}
+.leaflet-control-attribution a { color: var(--color-gold-300) !important; }
+/* subtle warm grade on the dark basemap so it matches the palette */
+.map-tiles-premium { filter: saturate(1.15) contrast(1.05) brightness(1.08) sepia(0.12) hue-rotate(-8deg); }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

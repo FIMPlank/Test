@@ -1,3 +1,4 @@
+import { Clock3, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useApp } from '../store/appStore'
 import { useAgo, useT } from '../i18n'
@@ -37,14 +38,16 @@ export function StaleBanner() {
   else text = t('locationStaleMany', { n: stale.length })
 
   return (
-    <button
-      data-testid="stale-banner"
-      onClick={() => setSnoozedUntil(Date.now() + SNOOZE_MS)}
-      className="relative z-[999] flex w-full items-center gap-2 bg-gold-500 px-3 py-2 text-left text-sm font-bold text-night-950"
-    >
-      <span className="text-lg">⚠️</span>
-      <span className="flex-1">{text}</span>
-      <span aria-hidden className="text-lg">✕</span>
-    </button>
+    <div className="px-3">
+      <button
+        data-testid="stale-banner"
+        onClick={() => setSnoozedUntil(Date.now() + SNOOZE_MS)}
+        className="pressable flex w-full animate-toast-in items-center gap-3 rounded-2xl border border-gold-400/30 bg-gold-700/35 px-3.5 py-2.5 text-left text-[0.88rem] font-medium leading-snug text-gold-100 shadow-lg backdrop-blur-xl"
+      >
+        <Clock3 size={18} className="shrink-0 text-gold-300" />
+        <span className="flex-1">{text}</span>
+        <X size={16} className="shrink-0 opacity-60" />
+      </button>
+    </div>
   )
 }

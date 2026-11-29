@@ -68,24 +68,33 @@ function MemberApp() {
   useRegroupAlerts()
 
   return (
-    <div className="relative flex h-full flex-col">
-      <Header />
-      <StaleBanner />
-      <main className="relative z-[2] min-h-0 flex-1">
+    <div className="relative h-full overflow-hidden">
+      {/* content fills the whole screen; header + dock float above it (see --chrome-top/--chrome-bottom) */}
+      <main className="absolute inset-0 z-[2]">
         {/* map stays mounted so it doesn't re-init on every tab switch */}
         <div className={tab === 'map' ? 'absolute inset-0' : 'hidden'}>
           <MapScreen />
         </div>
-        {tab === 'checklist' && <Scroll><ChecklistScreen /></Scroll>}
-        {tab === 'group' && <Scroll><GroupScreen /></Scroll>}
-        {tab === 'photos' && <Scroll><PhotosScreen /></Scroll>}
+        {tab === 'checklist' && <Scroll key="checklist"><ChecklistScreen /></Scroll>}
+        {tab === 'group' && <Scroll key="group"><GroupScreen /></Scroll>}
+        {tab === 'photos' && <Scroll key="photos"><PhotosScreen /></Scroll>}
       </main>
-      <TabBar />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] [&>*]:pointer-events-auto">
+        <Header />
+        <StaleBanner />
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1000] [&>*]:pointer-events-auto">
+        <TabBar />
+      </div>
       <SettingsSheet />
     </div>
   )
 }
 
 function Scroll({ children }: { children: React.ReactNode }) {
-  return <div className="absolute inset-0 overflow-y-auto overscroll-contain">{children}</div>
+  return (
+    <div className="absolute inset-0 animate-fade-in overflow-y-auto overscroll-contain" style={{ paddingTop: 'var(--chrome-top)', paddingBottom: 'var(--chrome-bottom)' }}>
+      <div className="mx-auto max-w-xl">{children}</div>
+    </div>
+  )
 }
