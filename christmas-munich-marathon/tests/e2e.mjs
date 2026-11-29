@@ -103,10 +103,9 @@ await step('A ticks Glühwein @ stop 2 → B group grid updates live', async () 
   await B.getByTestId('tab-group').click()
   const grid = B.getByTestId('group-grid')
   await grid.waitFor()
-  await B.waitForFunction(() => {
-    const g = document.querySelector('[data-testid="group-grid"]')
-    return g && g.textContent.includes('🍷')
-  }, null, { timeout: 6000 })
+  // Anna: check-in (1) + Glühwein (2) = 3 points, visible on B's leaderboard
+  await B.getByTestId('leaderboard').getByText(/3\s*Pkt/).first().waitFor({ timeout: 6000 })
+  await B.waitForFunction(() => document.querySelector('[data-testid="group-grid"]')?.textContent.includes('🍷'), null, { timeout: 6000 })
   await B.screenshot({ path: OUT + '04-group-B.png', fullPage: true })
   await A.screenshot({ path: OUT + '05-checklist-A.png', fullPage: true })
 })
