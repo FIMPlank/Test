@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Check, Download, Info, Languages, Loader2, LogOut, MonitorSmartphone, Radio, Smartphone, Sun } from 'lucide-react'
 import { useT } from '../i18n'
 import { useApp } from '../store/appStore'
 import { backend } from '../lib/backend'
@@ -10,7 +11,42 @@ import { config } from '../config'
 
 const isIOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
-function SwitchRow({ label, hint, checked, onChange, testId, disabled }: { label: string; hint?: ReactNode; checked: boolean; onChange: (v: boolean) => void; testId: string; disabled?: boolean }) {
+type Tint = 'gold' | 'pine' | 'berry' | 'blue'
+const TINT: Record<Tint, string> = {
+  gold: 'bg-gold-400/20 text-gold-200 ring-gold-300/30',
+  pine: 'bg-pine-500/15 text-pine-300 ring-pine-300/20',
+  berry: 'bg-berry-500/15 text-berry-300 ring-berry-300/20',
+  blue: 'bg-[#3a86ff]/15 text-[#8db8ff] ring-[#8db8ff]/20',
+}
+
+function IconTile({ tint, children }: { tint: Tint; children: ReactNode }) {
+  return <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${TINT[tint]}`}>{children}</span>
+}
+
+/** premium pill switch (visual only; the row owns role="switch") */
+function Switch({ on, tone = 'pine' }: { on: boolean; tone?: 'pine' | 'gold' }) {
+  return (
+    <span
+      aria-hidden
+      className="relative h-[34px] w-[58px] shrink-0 rounded-full transition-[background,box-shadow] duration-300"
+      style={{
+        background: on ? (tone === 'gold' ? 'var(--gold-gradient)' : 'var(--pine-gradient)') : 'rgba(255,255,255,.12)',
+        boxShadow: on ? 'inset 0 1px 0 rgba(255,255,255,.4), 0 6px 16px -6px rgba(47,181,116,.7)' : 'inset 0 1px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08)',
+      }}
+    >
+      <span
+        className="absolute top-[3px] h-[28px] w-[28px] rounded-full bg-white"
+        style={{
+          left: on ? 27 : 3,
+          transition: 'left 380ms cubic-bezier(0.34,1.56,0.64,1)',
+          boxShadow: '0 3px 8px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.08)',
+        }}
+      />
+    </span>
+  )
+}
+
+function SwitchRow({ icon, tint, label, hint, checked, onChange, testId, disabled }: { icon: ReactNode; tint: Tint; label: string; hint?: ReactNode; checked: boolean; onChange: (v: boolean) => void; testId: string; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -18,25 +54,29 @@ function SwitchRow({ label, hint, checked, onChange, testId, disabled }: { label
       aria-checked={checked}
       data-testid={testId}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className="flex min-h-16 w-full items-center gap-4 rounded-2xl border-2 border-white/15 bg-night-800 px-4 py-3 text-left disabled:opacity-50"
+      onClick={() => {
+        navigator.vibrate?.(10)
+        onChange(!checked)
+      }}
+      className="flex min-h-[4.25rem] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors active:bg-white/[0.04] disabled:opacity-45"
     >
-      <span className="flex-1">
-        <span className="block text-lg font-bold">{label}</span>
-        {hint && <span className="mt-0.5 block text-base text-white/70">{hint}</span>}
+      <IconTile tint={tint}>{icon}</IconTile>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[1.02rem] font-semibold">{label}</span>
+        {hint && <span className="mt-0.5 block text-[0.85rem] leading-snug text-fog">{hint}</span>}
       </span>
-      <span className={`relative h-9 w-16 shrink-0 rounded-full transition ${checked ? 'bg-pine-500' : 'bg-white/25'}`}>
-        <span className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-all ${checked ? 'left-8' : 'left-1'}`} />
-      </span>
+      <Switch on={checked} />
     </button>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** iOS-style inset grouped list */
+function Group({ title, children, footer }: { title?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <section className="mb-6">
-      <h3 className="mb-2 text-base font-bold uppercase tracking-wider text-gold-400">{title}</h3>
-      <div className="flex flex-col gap-3">{children}</div>
+      {title && <h3 className="eyebrow mb-2 px-1">{title}</h3>}
+      <div className="glass divide-y divide-white/[0.07] overflow-hidden rounded-[1.4rem]">{children}</div>
+      {footer && <div className="mt-2.5 px-1">{footer}</div>}
     </section>
   )
 }
@@ -98,10 +138,91 @@ export function SettingsSheet() {
 
   if (!me) return null
   return (
-    <BottomSheet open={open} onClose={() => setOpen(false)} title={`⚙️ ${t('settings')}`} tall>
-      <Section title={t('shareLocation')}>
-        <SwitchRow label={t('shareLocation')} hint={t('shareLocationHint')} checked={sharing} onChange={toggleSharing} testId="toggle-sharing" />
+    <BottomSheet open={open} onClose={() => setOpen(false)} eyebrow={t('appShort')} title={t('settings')} tall testId="settings-sheet">
+      {/* profile hero */}
+      <section className="mb-6">
+        <div className="glass overflow-hidden rounded-[1.4rem]">
+          <div className="flex items-center gap-4 p-4">
+            <span key={emoji + color} className="animate-pop">
+              <Avatar profile={{ emoji, color, display_name: name }} size={64} ring />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="eyebrow !text-[0.62rem]">{t('profile')}</div>
+              <input
+                className="mt-1 w-full border-0 border-b border-transparent bg-transparent p-0 pb-0.5 text-snow outline-none transition-colors focus:border-gold-400/60"
+                style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em' }}
+                value={name}
+                maxLength={40}
+                onChange={(e) => setName(e.target.value)}
+                aria-label={t('joinName')}
+              />
+            </div>
+          </div>
+          <div className="border-t border-white/[0.07] px-2 py-3">
+            <div className="no-scrollbar fade-x flex gap-1.5 overflow-x-auto px-2 py-1">
+              {AVATAR_EMOJIS.map((e) => {
+                const on = emoji === e
+                return (
+                  <button
+                    key={e}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={e}
+                    onClick={() => setEmoji(e)}
+                    className={`pressable flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[1.45rem] ${on ? 'bg-gold-400/15' : 'bg-white/[0.045]'}`}
+                    style={on ? { boxShadow: '0 0 0 2px #f0c460' } : undefined}
+                  >
+                    {e}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="mt-3 flex justify-between gap-2 px-2">
+              {AVATAR_COLORS.map((c) => {
+                const on = color === c
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-label={c}
+                    aria-pressed={on}
+                    onClick={() => setColor(c)}
+                    className="pressable flex aspect-square w-full max-w-11 items-center justify-center rounded-full"
+                    style={{
+                      background: `radial-gradient(120% 120% at 30% 22%, color-mix(in srgb, ${c} 50%, white) 0%, ${c} 48%, color-mix(in srgb, ${c} 70%, black) 100%)`,
+                      boxShadow: on ? `0 0 0 2px #0e172f, 0 0 0 4px ${c}` : 'inset 0 1px 1px rgba(255,255,255,.35)',
+                    }}
+                  >
+                    {on && <Check size={16} strokeWidth={3} className="text-white drop-shadow" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          {dirty && (
+            <div className="animate-fade-in border-t border-white/[0.07] p-3">
+              <button className="btn-gold w-full !text-[#1d1305]" onClick={saveProfile} disabled={saving}>
+                {saving ? <Loader2 size={20} className="animate-spin" /> : <Check size={20} strokeWidth={2.6} />} {t('save')}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* location & screen */}
+      <Group
+        title={t('shareLocation')}
+        footer={
+          <div className={`flex gap-3 rounded-2xl px-3.5 py-3 text-[0.86rem] leading-snug ${isIOS ? 'border border-gold-400/35 bg-gold-500/10 text-gold-100' : 'border border-white/[0.07] bg-white/[0.03] text-mist'}`}>
+            <Info size={18} className={`mt-0.5 shrink-0 ${isIOS ? 'text-gold-300' : 'text-fog'}`} />
+            <span>{t('iosBackgroundWarning')}</span>
+          </div>
+        }
+      >
+        <SwitchRow icon={<Radio size={20} />} tint="pine" label={t('shareLocation')} hint={t('shareLocationHint')} checked={sharing} onChange={toggleSharing} testId="toggle-sharing" />
         <SwitchRow
+          icon={<Sun size={20} />}
+          tint="gold"
           label={t('wakeLock')}
           hint={wakeSupported ? t('wakeLockHint') : t('wakeLockUnsupported')}
           checked={wake && wakeSupported}
@@ -109,69 +230,63 @@ export function SettingsSheet() {
           disabled={!wakeSupported}
           testId="toggle-wakelock"
         />
-        <p className={`rounded-2xl px-4 py-3 text-base font-semibold ${isIOS ? 'border-2 border-gold-400 bg-gold-400/15 text-gold-300' : 'bg-night-800 text-white/80'}`}>
-          📱 {t('iosBackgroundWarning')}
-        </p>
-      </Section>
+      </Group>
 
-      <Section title={t('profile')}>
-        <div className="flex items-center gap-3">
-          <Avatar profile={{ emoji, color, display_name: name }} size={64} />
-          <input className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} aria-label={t('joinName')} />
-        </div>
-        <div className="grid grid-cols-8 gap-1.5">
-          {AVATAR_EMOJIS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              aria-pressed={emoji === e}
-              onClick={() => setEmoji(e)}
-              className={`flex aspect-square items-center justify-center rounded-xl border-[3px] text-2xl ${emoji === e ? 'border-gold-400 bg-night-700' : 'border-transparent bg-night-800'}`}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-8 gap-2">
-          {AVATAR_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={c}
-              aria-pressed={color === c}
-              onClick={() => setColor(c)}
-              className={`aspect-square rounded-full border-4 ${color === c ? 'border-white' : 'border-night-700'}`}
-              style={{ background: c }}
+      {/* language */}
+      <Group title={t('language')}>
+        <div className="flex items-center gap-3.5 px-4 py-3">
+          <IconTile tint="blue">
+            <Languages size={20} />
+          </IconTile>
+          <div className="relative grid flex-1 grid-cols-2 rounded-2xl bg-night-950/60 p-1 ring-1 ring-inset ring-white/[0.07]">
+            <span
+              aria-hidden
+              className="absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-xl transition-[left] duration-300"
+              style={{ left: lang === LANGS[0].id ? 4 : 'calc(50%)', background: 'var(--gold-gradient)', boxShadow: '0 6px 14px -6px rgba(224,169,58,.8), inset 0 1px 0 rgba(255,255,255,.5)', transitionTimingFunction: 'cubic-bezier(0.34,1.56,0.64,1)' }}
             />
-          ))}
+            {LANGS.map((l) => (
+              <button
+                key={l.id}
+                className={`relative z-10 min-h-12 rounded-xl text-[0.95rem] font-semibold transition-colors ${lang === l.id ? '!text-night-950' : '!text-mist'}`}
+                aria-pressed={lang === l.id}
+                onClick={() => setLang(l.id)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
-        {dirty && (
-          <button className="btn-gold w-full" onClick={saveProfile} disabled={saving}>
-            {t('save')}
-          </button>
-        )}
-      </Section>
+      </Group>
 
-      <Section title={t('language')}>
-        <div className="grid grid-cols-2 gap-3">
-          {LANGS.map((l) => (
-            <button key={l.id} className={lang === l.id ? 'btn-gold' : 'btn-ghost'} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
-              {l.label}
-            </button>
-          ))}
+      {/* install */}
+      <Group title={t('installApp')}>
+        <div className="flex items-start gap-3.5 px-4 py-3.5">
+          <IconTile tint="gold">
+            <Download size={20} />
+          </IconTile>
+          <div className="min-w-0 flex-1 space-y-2 text-[0.92rem] leading-snug">
+            <p className="flex gap-2 text-snow">
+              <Smartphone size={16} className="mt-0.5 shrink-0 text-fog" /> {isIOS ? t('installHintIos') : t('installHintAndroid')}
+            </p>
+            <p className="flex gap-2 text-fog">
+              <MonitorSmartphone size={16} className="mt-0.5 shrink-0" /> {isIOS ? t('installHintAndroid') : t('installHintIos')}
+            </p>
+          </div>
         </div>
-      </Section>
+      </Group>
 
-      <Section title={t('installApp')}>
-        <p className="text-base text-white/85">{isIOS ? t('installHintIos') : t('installHintAndroid')}</p>
-        <p className="text-base text-white/60">{isIOS ? t('installHintAndroid') : t('installHintIos')}</p>
-      </Section>
+      {/* sign out */}
+      <Group>
+        <button onClick={signOut} className="flex min-h-[3.75rem] w-full items-center gap-3.5 px-4 text-left text-[1.02rem] font-semibold !text-berry-300 transition-colors active:bg-berry-500/10">
+          <IconTile tint="berry">
+            <LogOut size={20} />
+          </IconTile>
+          {t('signOut')}
+        </button>
+      </Group>
 
-      <button className="btn-red mb-4 w-full" onClick={signOut}>
-        🚪 {t('signOut')}
-      </button>
-      <p className="pb-2 text-center text-sm text-white/40">
-        {t('version')} 1.0 · {config.demo ? 'Demo' : 'Supabase'}
+      <p className="tnum pb-3 text-center text-[0.75rem] tracking-wide text-fog">
+        {t('version')} 1.0 · {config.demo ? 'Demo' : 'Supabase'} · Christkindl München
       </p>
     </BottomSheet>
   )
