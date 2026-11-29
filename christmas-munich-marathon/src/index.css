@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --color-night-950: #050b1a;
+  --color-night-900: #0b1630;
+  --color-night-800: #12214a;
+  --color-night-700: #1c2f63;
+  --color-night-600: #2b4185;
+  --color-gold-300: #ffe08a;
+  --color-gold-400: #ffd45c;
+  --color-gold-500: #f5b82e;
+  --color-gold-600: #d99a12;
+  --color-berry-400: #ff6b6b;
+  --color-berry-500: #e63946;
+  --color-berry-600: #c1121f;
+  --color-pine-400: #5fd38d;
+  --color-pine-500: #2bb673;
+  --color-pine-700: #1b6e47;
+  --color-snow: #f4f7ff;
+  --font-display: 'Georgia', 'Times New Roman', serif;
+}
+
+:root {
+  color-scheme: dark;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 76px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-night-900);
+  color: var(--color-snow);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-gold-400);
+  outline-offset: 2px;
+}
+
+/* big glove-friendly button */
+.btn {
+  @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold transition active:scale-[0.97] disabled:opacity-50;
+}
+.btn-gold {
+  @apply btn bg-gold-400 text-night-950 shadow-lg shadow-gold-500/20;
+}
+.btn-red {
+  @apply btn bg-berry-500 text-white shadow-lg shadow-berry-500/30;
+}
+.btn-ghost {
+  @apply btn border-2 border-white/25 bg-night-800/80 text-snow backdrop-blur;
+}
+.card {
+  @apply rounded-3xl border border-white/10 bg-night-800/90 p-4 shadow-xl;
+}
+.chip {
+  @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-white/20 px-4 text-base font-semibold;
+}
+.input {
+  @apply min-h-14 w-full rounded-2xl border-2 border-white/20 bg-night-950/70 px-4 text-lg text-snow placeholder:text-white/40 focus:border-gold-400 focus:outline-none;
+}
+
+/* leaflet dark-ish tiles for night use */
+.leaflet-container {
+  background: #0b1630;
+  font: inherit;
+}
+.map-tiles-dark {
+  filter: brightness(0.72) contrast(1.15) saturate(0.6) hue-rotate(195deg) invert(0.92);
+}
+.leaflet-div-icon {
+  background: transparent;
+  border: 0;
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(5, 11, 26, 0.7) !important;
+  color: #c9d4ff !important;
+}
+.leaflet-control-attribution a {
+  color: #ffd45c !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
