@@ -68,7 +68,7 @@ export function ChecklistScreen() {
 
   const removeTreat = (e: ChecklistEntry) => {
     removeEntry(e.id)
-    toast(`${t('remove')}: ${e.label ?? t('treats')}`, 'info', {
+    toast(t('checklistTreatRemoved', { label: e.label ?? t('treats') }), 'info', {
       action: { label: t('undo'), run: () => addTreat(e.label ?? '', e.stop_id) },
       ttl: 6000,
     })

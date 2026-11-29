@@ -76,7 +76,7 @@ export function SettingsSheet() {
     setSaving(true)
     try {
       setMe(await backend.updateProfile({ display_name: name.trim(), emoji, color }))
-      toast('✓', 'success', { ttl: 1500 })
+      toast(t('saved'), 'success', { ttl: 1500 })
     } catch (e) {
       toast(t('error', { msg: (e as Error).message }), 'error')
     } finally {

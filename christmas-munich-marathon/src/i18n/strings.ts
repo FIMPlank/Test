@@ -148,6 +148,10 @@ const de = {
   error: 'Fehler: {msg}',
   retry: 'Nochmal',
   loading: 'Lade …',
+  saved: 'Gespeichert ✓',
+  treatStopLabel: 'Wo?',
+  checklistTreatRemoved: 'Entfernt: {label}',
+  photoUnsupported: '{name}: Format nicht unterstützt (HEIC?)',
 }
 
 export type StringKey = keyof typeof de
@@ -275,6 +279,10 @@ const en: Record<StringKey, string> = {
   error: 'Error: {msg}',
   retry: 'Retry',
   loading: 'Loading …',
+  saved: 'Saved ✓',
+  treatStopLabel: 'Where?',
+  checklistTreatRemoved: 'Removed: {label}',
+  photoUnsupported: '{name}: format not supported (HEIC?)',
 }
 
 export const strings = { de, en } as const

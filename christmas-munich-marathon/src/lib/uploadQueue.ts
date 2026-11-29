@@ -189,7 +189,7 @@ export async function enqueuePhotos(files: File[], caption?: string): Promise<nu
       await save(q)
       added++
     } catch (e) {
-      const msg = (e as Error)?.message === 'unsupported_image' ? `${file.name || 'Foto'}: Format nicht unterstützt (HEIC?)` : String((e as Error)?.message ?? e)
+      const msg = (e as Error)?.message === 'unsupported_image' ? t('photoUnsupported', { name: file.name || 'Foto' }) : String((e as Error)?.message ?? e)
       useApp.getState().toast(t('error', { msg }), 'error')
     }
   }

@@ -71,7 +71,7 @@ function MemberApp() {
     <div className="relative flex h-full flex-col">
       <Header />
       <StaleBanner />
-      <main className="relative min-h-0 flex-1">
+      <main className="relative z-[2] min-h-0 flex-1">
         {/* map stays mounted so it doesn't re-init on every tab switch */}
         <div className={tab === 'map' ? 'absolute inset-0' : 'hidden'}>
           <MapScreen />
