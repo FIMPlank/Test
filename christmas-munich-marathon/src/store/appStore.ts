@@ -280,7 +280,14 @@ async function optimisticAdd(
     try {
       const saved = await backend.addChecklistEntry(entry)
       pendingIds.delete(entry.id)
-      set((s) => (s.checklist[entry.id] ? { checklist: { ...s.checklist, [entry.id]: saved } } : {}))
+      set((s) => {
+        if (!s.checklist[entry.id]) return {}
+        const next = { ...s.checklist }
+        // server may return an existing row (e.g. same Glühwein logged from another device) → re-key
+        if (saved.id !== entry.id) delete next[entry.id]
+        next[saved.id] = saved
+        return { checklist: next }
+      })
       return
     } catch (err) {
       if (!get().checklist[entry.id]) return // user removed it meanwhile
