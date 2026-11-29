@@ -97,7 +97,7 @@ const de = {
   locationStaleMany: '{n} Standorte veraltet',
 
   // gps
-  autoCheckIn: '📍 Eingecheckt: {stop}!',
+  autoCheckIn: 'Eingecheckt: {stop}!',
   gpsDenied: 'Standortzugriff verweigert. Bitte in den Einstellungen erlauben.',
   gpsUnavailable: 'GPS nicht verfügbar.',
   gpsWaiting: 'Suche GPS …',
@@ -110,7 +110,8 @@ const de = {
   regroup: 'Ich hab mich verlaufen!',
   regroupShort: 'Verlaufen',
   regroupSent: 'Dein Standort wurde an alle geschickt.',
-  regroupAlert: '🆘 {name} hat sich verlaufen!',
+  regroupAlert: '{name} hat sich verlaufen!',
+  regroupConfirm: 'Sicher? Nochmal tippen',
   regroupShow: 'Zeigen',
   regroupNeedsPosition: 'Kein Standort – bitte GPS erlauben.',
 
@@ -234,7 +235,7 @@ const en: Record<StringKey, string> = {
   members: '{n} joined',
   locationStale: '{name}’s location is stale ({time})',
   locationStaleMany: '{n} locations stale',
-  autoCheckIn: '📍 Checked in: {stop}!',
+  autoCheckIn: 'Checked in: {stop}!',
   gpsDenied: 'Location access denied. Please allow it in settings.',
   gpsUnavailable: 'GPS unavailable.',
   gpsWaiting: 'Finding GPS …',
@@ -247,7 +248,8 @@ const en: Record<StringKey, string> = {
   regroup: 'I’m lost!',
   regroupShort: 'Lost',
   regroupSent: 'Your location was sent to everyone.',
-  regroupAlert: '🆘 {name} is lost!',
+  regroupAlert: '{name} is lost!',
+  regroupConfirm: 'Sure? Tap again',
   regroupShow: 'Show',
   regroupNeedsPosition: 'No position – please allow GPS.',
   takePhoto: 'Photo',

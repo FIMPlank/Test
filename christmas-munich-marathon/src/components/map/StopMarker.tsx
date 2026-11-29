@@ -3,32 +3,27 @@ import L from 'leaflet'
 import { Marker } from 'react-leaflet'
 import type { Stop } from '../../lib/backend/types'
 import type { StopStatus } from '../../store/appStore'
-import { esc } from './icons'
+import { esc, ICON_CHECK, ICON_FLAG } from './icons'
 
-const STYLE: Record<StopStatus, { bg: string; fg: string; border: string }> = {
-  done: { bg: '#2bb673', fg: '#ffffff', border: '#ffffff' },
-  current: { bg: '#ffd45c', fg: '#050b1a', border: '#ffffff' },
-  upcoming: { bg: '#12214a', fg: '#ffffff', border: '#ffffff' },
-}
-
-export function StopMarker({ stop, status, isFinish, onSelect }: { stop: Stop; status: StopStatus; isFinish: boolean; onSelect: (id: number) => void }) {
+/** Glossy numbered badge. done = pine ✓ · current = gold, breathing halo + name label · upcoming = midnight glass. */
+export function StopMarker({ stop, status, isFinish, onSelect, compact = false }: { stop: Stop; status: StopStatus; isFinish: boolean; onSelect: (id: number) => void; compact?: boolean }) {
   const icon = useMemo(() => {
-    const st = STYLE[status]
-    const size = status === 'current' ? 54 : 46
-    const label = status === 'done' ? '✓' : isFinish ? '🏁' : String(stop.order)
-    const pulse = status === 'current' ? '<span class="cmm-pulse"></span>' : ''
-    const html = `<div data-testid="stop-marker-${stop.id}" aria-label="${esc(stop.name)}" class="cmm-stop" style="width:${size}px;height:${size}px;">
-      ${pulse}
-      <span class="cmm-stop-dot" style="background:${st.bg};color:${st.fg};border-color:${st.border};font-size:${isFinish && status !== 'done' ? 24 : 22}px">${label}</span>
+    // compact (zoomed out): smaller badges, no name label → the dense Altstadt cluster stays readable
+    const size = status === 'current' ? (compact ? 40 : 46) : compact ? 30 : 36
+    const content = status === 'done' ? ICON_CHECK(compact ? 15 : 18) : isFinish ? ICON_FLAG(status === 'current' ? 22 : 18) : String(stop.order)
+    const html = `<div data-testid="stop-marker-${stop.id}" aria-label="${esc(stop.name)}" class="cmm-stop cmm-stop--${status}${compact ? ' cmm-stop--compact' : ''}">
+      ${status === 'current' ? '<span class="cmm-stop-halo"></span>' : ''}
+      <span class="cmm-stop-badge">${content}</span>
+      ${status === 'current' && !compact ? `<span class="cmm-stop-label">${esc(stop.name)}</span>` : ''}
     </div>`
     return L.divIcon({ html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
-  }, [status, isFinish, stop.id, stop.order, stop.name])
+  }, [status, isFinish, stop.id, stop.order, stop.name, compact])
 
   return (
     <Marker
       position={[stop.lat, stop.lng]}
       icon={icon}
-      zIndexOffset={status === 'current' ? 500 : 0}
+      zIndexOffset={status === 'current' ? 600 : status === 'upcoming' ? 100 : 0}
       eventHandlers={{ click: () => onSelect(stop.id) }}
       keyboard
       title={stop.name}
