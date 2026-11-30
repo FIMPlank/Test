@@ -13,11 +13,13 @@ import {
   type Stop,
 } from './types'
 
-const BUCKET = 'photos'
+/** all app data lives in its own Postgres schema, separate from other apps in the project */
+const SCHEMA = 'marathon'
+const BUCKET = 'marathon-photos'
 const PROFILE_CACHE = 'cmm.profile'
 const SIGNED_URL_TTL_S = 3600
 
-type Tbl = Database['public']['Tables']
+type Tbl = Database['marathon']['Tables']
 
 function toError(e: PostgrestError | Error | { message?: string } | null | unknown): BackendError {
   if (e instanceof BackendError) return e
@@ -48,7 +50,8 @@ function cachedProfile(uid: string): Profile | null {
 const asEntry = (r: Tbl['checklist_entries']['Row']): ChecklistEntry => ({ ...r, kind: r.kind as ChecklistKind })
 
 export function createSupabaseBackend(): Backend {
-  const sb = createClient<Database>(config.supabaseUrl, config.supabaseAnonKey, {
+  const sb = createClient<Database, typeof SCHEMA>(config.supabaseUrl, config.supabaseAnonKey, {
+    db: { schema: SCHEMA },
     auth: { persistSession: true, autoRefreshToken: true, storageKey: 'cmm.auth', detectSessionInUrl: false },
     realtime: { params: { eventsPerSecond: 10 } },
   })
@@ -155,16 +158,16 @@ export function createSupabaseBackend(): Backend {
       h.status?.('connecting')
       const ch = sb
         .channel('cmm-db')
-        .on<Tbl['profiles']['Row']>('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, (p) =>
+        .on<Tbl['profiles']['Row']>('postgres_changes', { event: '*', schema: SCHEMA, table: 'profiles' }, (p) =>
           emit(h.profiles, map(p, 'id', (r) => r)),
         )
-        .on<Tbl['checklist_entries']['Row']>('postgres_changes', { event: '*', schema: 'public', table: 'checklist_entries' }, (p) =>
+        .on<Tbl['checklist_entries']['Row']>('postgres_changes', { event: '*', schema: SCHEMA, table: 'checklist_entries' }, (p) =>
           emit(h.checklist, map(p, 'id', asEntry)),
         )
-        .on<Tbl['locations']['Row']>('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, (p) =>
+        .on<Tbl['locations']['Row']>('postgres_changes', { event: '*', schema: SCHEMA, table: 'locations' }, (p) =>
           emit(h.locations, map(p, 'user_id', (r) => r as LocationRow)),
         )
-        .on<Tbl['photos']['Row']>('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, (p) =>
+        .on<Tbl['photos']['Row']>('postgres_changes', { event: '*', schema: SCHEMA, table: 'photos' }, (p) =>
           emit(h.photos, map(p, 'id', (r) => r as Photo)),
         )
         .subscribe((status) => {

@@ -1,5 +1,5 @@
 -- Route in order. Keep in sync with src/data/stops.ts
-insert into public.stops (id, "order", name, subtitle, lat, lng, radius_m) values
+insert into marathon.stops (id, "order", name, subtitle, lat, lng, radius_m) values
   (1, 1, 'Chinesischer Turm', 'Weihnachtsmarkt im Englischen Garten', 48.1527, 11.5920, 75),
   (2, 2, 'Mittelaltermarkt', 'Wittelsbacherplatz', 48.1437, 11.5769, 75),
   (3, 3, 'Residenz', 'Weihnachtsdorf im Kaiserhof', 48.1416, 11.5792, 75),

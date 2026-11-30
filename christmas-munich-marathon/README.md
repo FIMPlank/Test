@@ -36,22 +36,26 @@ you two users for testing realtime.
    `…01_schema.sql` → `…02_storage.sql` → `…03_seed_stops.sql`.
 4. **Set the group code.** Open `supabase/set_group_code.sql`, put in your code and run it in the
    SQL editor. Until you do this, nobody can join.
-5. **Check Realtime:** Dashboard → Database → Publications → `supabase_realtime` should list
-   `profiles`, `checklist_entries`, `locations` and `photos`. The migration adds them.
-6. **Create `.env`** (it is gitignored, so never commit it):
+5. **Expose the `marathon` schema:** Dashboard → Project Settings → Data API → *Exposed schemas* →
+   add `marathon` → Save. All app tables live in their own `marathon` schema (plus `marathon_private`
+   for the group code) and the photos in a `marathon-photos` bucket, so the app stays separate from
+   anything else in the same Supabase project. Without this step the app gets "schema must be one of …" errors.
+6. **Check Realtime:** Dashboard → Database → Publications → `supabase_realtime` should list
+   `marathon.profiles`, `marathon.checklist_entries`, `marathon.locations` and `marathon.photos`. The migration adds them.
+7. **Create `.env`** (it is gitignored, so never commit it):
    ```bash
    cp .env.example .env
    # VITE_SUPABASE_URL=https://<ref>.supabase.co
    # VITE_SUPABASE_ANON_KEY=<anon / publishable key>   ← never the service-role key
    ```
-7. `npm run dev` and join with your group code.
+8. `npm run dev` and join with your group code.
 
 ### Group code: why it lives in Postgres, not in an env var
 
 Every `VITE_*` variable is compiled into the public JS bundle, so a code stored there is readable
-by anyone who opens the site. Instead, the code sits in `private.settings`, a table no client can
-read. Joining calls the `join_group()` RPC, which checks the code on the server and only then
-creates your `profiles` row. Every RLS policy requires `is_member()` (= you have a profile). A
+by anyone who opens the site. Instead, the code sits in `marathon_private.settings`, a table no client can
+read. Joining calls the `cmm_join_group()` RPC, which checks the code on the server and only then
+creates your `profiles` row. Every RLS policy requires `cmm_is_member()` (= you have a profile). A
 random person who signs in anonymously therefore sees nothing and can write nothing.
 `VITE_DEMO_GROUP_CODE` is only used in demo mode.
 
@@ -59,19 +63,19 @@ random person who signs in anonymously therefore sees nothing and can write noth
 
 | table | read | write |
 |---|---|---|
-| profiles | members | insert only via `join_group()`, update own |
+| profiles | members | insert only via `cmm_join_group()`, update own |
 | stops | members | — (seeded by migration) |
 | checklist_entries | members | insert/delete own (`user_id = auth.uid()`) |
 | locations | members | upsert/delete own row |
 | photos | members | insert/delete own |
-| storage `photos` (private) | members (signed URLs) | only under `<own uid>/…` |
+| storage `marathon-photos` (private) | members (signed URLs) | only under `<own uid>/…` |
 
 ### TypeScript types
 
 `src/lib/database.types.ts` is written to match the migrations. To regenerate it from the live
 schema:
 ```bash
-npx supabase gen types typescript --project-id <your-ref> --schema public > src/lib/database.types.ts
+npx supabase gen types typescript --project-id <your-ref> --schema marathon > src/lib/database.types.ts
 ```
 
 ## Environment variables

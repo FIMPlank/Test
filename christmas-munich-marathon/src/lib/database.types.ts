@@ -1,13 +1,13 @@
 // Hand-written to match supabase/migrations (same shape as `supabase gen types typescript`).
 // Regenerate once the project exists:
-//   npx supabase gen types typescript --project-id <ref> --schema public > src/lib/database.types.ts
+//   npx supabase gen types typescript --project-id <ref> --schema marathon > src/lib/database.types.ts
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   __InternalSupabase: {
     PostgrestVersion: '13.0.5'
   }
-  public: {
+  marathon: {
     Tables: {
       checklist_entries: {
         Row: {
@@ -214,7 +214,7 @@ export type Database = {
   }
 }
 
-type PublicSchema = Database['public']
+type PublicSchema = Database['marathon']
 export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row']
 export type TablesInsert<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Insert']
 export type TablesUpdate<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Update']
