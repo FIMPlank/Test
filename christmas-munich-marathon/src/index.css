@@ -313,8 +313,11 @@ input, select, textarea { font: inherit; }
   backdrop-filter: blur(8px);
 }
 .leaflet-control-attribution a { color: var(--color-gold-300) !important; }
-/* subtle warm grade on the dark basemap so it matches the palette */
-.map-tiles-premium { filter: saturate(1.15) contrast(1.05) brightness(1.08) sepia(0.12) hue-rotate(-8deg); }
+/* light OpenStreetMap tiles → midnight: invert, keep water blue / parks green, pull ground to neutral navy.
+   Roads keep their outlines, labels turn light. Tuned in tests against an OSM-style tile. */
+.map-tiles-premium {
+  filter: invert(0.95) hue-rotate(20deg) contrast(0.9) saturate(0.6) sepia(0.4) hue-rotate(182deg) saturate(1.6) brightness(0.95);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

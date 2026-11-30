@@ -5,7 +5,7 @@ of the route and of everyone in the group, a per-person checklist synced live, a
 GPS, an "I'm lost" button, and a shared photo gallery. UI is German (English switchable).
 Buttons are big enough to use with gloves.
 
-**Stack:** React + Vite + TypeScript + Tailwind v4 · Leaflet + OpenStreetMap data (CARTO dark basemap, no API key) · Supabase (Auth,
+**Stack:** React + Vite + TypeScript + Tailwind v4 · Leaflet + OpenStreetMap tiles (no API key, darkened with a CSS filter) · Supabase (Auth,
 Postgres, Realtime, Storage) · vite-plugin-pwa.
 
 ## Quick start (demo mode, no backend)
@@ -121,7 +121,7 @@ persistence. Screenshots go to `tests/out/`.
   They go into an IndexedDB upload queue that survives reloads and retries with backoff, so a
   dead network at Marienplatz is fine.
 - **Design system:** tokens and utilities are in `src/index.css`; the rules are in `src/DESIGN.md` (Fraunces + Inter, midnight glass, one gold accent, lucide icons, 56px+ tap targets).
-- **Map tiles:** CARTO `dark_all` (OpenStreetMap data). It is free for low-traffic, non-commercial use; a group of friends is well within that.
+- **Map tiles:** standard OpenStreetMap tiles (no key), darkened with a CSS filter (`.map-tiles-premium` in `src/index.css`). Fine for a group's light use under the OSM tile policy; cached on the phone for offline.
 - **Strings:** all of them are in `src/i18n/strings.ts` (`de` + `en`). Switch language in the
   settings.
 - **Stops:** in `supabase/migrations/…03_seed_stops.sql`, mirrored in `src/data/stops.ts`. Change

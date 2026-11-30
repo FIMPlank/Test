@@ -113,12 +113,11 @@ export function MapScreen() {
     <div className="cmm-map absolute inset-0" data-testid="map">
       <MapContainer ref={setMap} center={MUNICH} zoom={14} zoomControl={false} attributionControl={false} className="h-full w-full">
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          /* standard OpenStreetMap tiles: no API key; darkened by .map-tiles-premium (index.css) */
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           className="map-tiles-premium"
-          detectRetina
-          maxZoom={20}
+          maxZoom={19}
         />
         <AttributionControl position="topleft" prefix={false} />
         <RouteLine points={route.points} stops={sortedStops} currentStopId={nextStop?.id ?? null} />
